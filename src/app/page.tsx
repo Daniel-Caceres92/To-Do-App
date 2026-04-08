@@ -1,66 +1,65 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { Span } from "next/dist/trace";
+import classes from "./page.module.css";
+import ToDoList from "./ToDoList";
+import React, { useState } from "react";
 
 export default function Home() {
+  var [toDoList, setToDoList] = useState<
+    Array<{
+      value: string;
+      createdAt: number;
+    }>
+  >([
+    {
+      value: " ",
+      createdAt: Date.now(),
+    },
+  ]);
+  var [inputValue, setInputValue] = useState<string>("");
+  var [isEditing, setIsEditing] = useState<boolean>(false);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <div className={classes.toDoInput}>
+        <label htmlFor="ToDoTextInput">Two do text</label>
+        <input
+          type="text"
+          placeholder="Type Garbage"
+          id="ToDoTextInput"
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+      <button onClick={addToDo}>
+        {isEditing ? "Update To Do" : "Add To Do"}
+      </button>
+
+      <ToDoList toDos={toDoList} onEdit={updateToDo} onDelete={deleteToDo} />
+    </>
   );
+  function addToDo() {
+    setToDoList([
+      ...toDoList,
+      {
+        value: inputValue,
+        createdAt: Date.now(),
+      },
+    ]);
+    setInputValue("");
+    setIsEditing(false); //when calling set hooks, order does not matter//
+  }
+  function updateToDo(toDoToUpdate: { value: string; createdAt: number }) {
+    deleteToDo(toDoToUpdate);
+    setInputValue(toDoToUpdate);
+    setIsEditing(true);
+  }
+
+  function deleteToDo(toDoToDelete: { value: string; createdAt: number }) {
+    var filteredinputValue = toDoList.filter(function (toDO) {
+      return toDO.value !== toDoToDelete.value;
+    });
+
+    setToDoList(filteredinputValue);
+  }
 }
