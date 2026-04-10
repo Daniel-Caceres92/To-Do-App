@@ -40,7 +40,6 @@ export default function Home() {
   );
 
   function saveToDo () {
-    console.log(editing);
     setToDoList([
       ...toDoList,
       {
