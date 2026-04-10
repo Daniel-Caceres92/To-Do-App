@@ -17,7 +17,7 @@ export default function Home() {
     },
   ]);
   var [inputValue, setInputValue] = useState<string>("");
-  var [isEditing, setIsEditing] = useState<boolean>(false);
+  var [ editing, setEditing ] = useState<{ value: string; createdAt: number } | null>(null);
 
   return (
     <>
@@ -31,28 +31,30 @@ export default function Home() {
           onChange={(e) => setInputValue(e.target.value)}
         />
       </div>
-      <button onClick={addToDo}>
-        {isEditing ? "Update To Do" : "Add To Do"}
+      <button onClick={saveToDo}>
+        {editing !== null ? "Update To Do" : "Add To Do"}
       </button>
 
       <ToDoList toDos={toDoList} onEdit={updateToDo} onDelete={deleteToDo} />
     </>
   );
-  function addToDo() {
+
+  function saveToDo () {
     setToDoList([
       ...toDoList,
       {
         value: inputValue,
-        createdAt: Date.now(),
+        createdAt: editing !== null ? editing.createdAt : Date.now(),
       },
     ]);
     setInputValue("");
-    setIsEditing(false); //when calling set hooks, order does not matter//
+    setEditing(null); //when calling set hooks, order does not matter//
   }
+
   function updateToDo(toDoToUpdate: { value: string; createdAt: number }) {
     deleteToDo(toDoToUpdate);
-    setInputValue(toDoToUpdate);
-    setIsEditing(true);
+    setInputValue(toDoToUpdate.value);
+    setEditing(toDoToUpdate);
   }
 
   function deleteToDo(toDoToDelete: { value: string; createdAt: number }) {
